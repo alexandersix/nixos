@@ -205,18 +205,7 @@ in {
       alejandra
       beekeeper-studio
       bruno
-      # The current Codex recipe omits system libraries requested by its Rust
-      # dependencies. zstd-sys also requests the static archive.
-      (pkgsUnstable.codex.overrideAttrs (old: {
-        buildInputs =
-          (old.buildInputs or [])
-          ++ [
-            pkgsUnstable.aws-lc
-            pkgsUnstable.oniguruma
-            pkgsUnstable.sqlite
-            (pkgsUnstable.zstd.override {enableStatic = true;})
-          ];
-      }))
+      pkgsUnstable.codex
       deadnix
       pkgsUnstable.devenv
       docker-buildx
