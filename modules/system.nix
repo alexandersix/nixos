@@ -11,6 +11,7 @@
       "discord"
       "fontshare-variable-fonts"
       "obsidian"
+      "slack"
       "steam"
       "steam-unwrapped"
       "zoom"

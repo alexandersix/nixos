@@ -151,6 +151,7 @@ in {
       localsend
       rclone
       restic
+      slack
       telegram-desktop
       thunderbird
       zoom-us
