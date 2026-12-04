@@ -10,61 +10,6 @@
   onePasswordSshAgentSocket = "${config.home.homeDirectory}/.1password/agent.sock";
   php = pkgs.php85;
 
-  laravelInstallerSource = pkgs.stdenvNoCC.mkDerivation (finalAttrs: {
-    pname = "laravel-installer-source";
-    version = "5.32.0";
-
-    src = pkgs.fetchFromGitHub {
-      owner = "laravel";
-      repo = "installer";
-      tag = "v${finalAttrs.version}";
-      hash = "sha256-qHZP9zkZ+uvJy/BEkr1A+gWm6DKgBnfCOqKQ7Kxq2j8=";
-    };
-
-    nativeBuildInputs = [php.packages.composer];
-
-    postPatch = ''
-      substituteInPlace src/NewCommand.php \
-        --replace-fail \
-          '    protected function checkForUpdate(InputInterface $input, OutputInterface $output)' \
-          '    protected function checkForUpdate(InputInterface $input, OutputInterface $output) { return; } private function disabledCheckForUpdate(InputInterface $input, OutputInterface $output)'
-    '';
-
-    buildPhase = ''
-      runHook preBuild
-      composer install --no-dev --no-interaction --no-progress --prefer-dist
-      runHook postBuild
-    '';
-
-    installPhase = ''
-      runHook preInstall
-      mkdir -p $out
-      cp -R . $out
-      runHook postInstall
-    '';
-
-    outputHashMode = "recursive";
-    outputHashAlgo = "sha256";
-    outputHash = "sha256-Naw7u6bJwom2HMdTo0nAfXE/dUSm0rIysEwSImCXxrc=";
-    dontPatchShebangs = true;
-
-    meta = {
-      description = "Laravel application installer";
-      homepage = "https://laravel.com";
-      license = lib.licenses.mit;
-      mainProgram = "laravel";
-    };
-  });
-
-  laravelInstaller = pkgs.writeShellApplication {
-    name = "laravel";
-    runtimeInputs = [php];
-    text = ''
-      exec php ${laravelInstallerSource}/bin/laravel "$@"
-    '';
-    meta = laravelInstallerSource.meta;
-  };
-
   chromiumProfilePicker = pkgs.writeShellApplication {
     name = "chromium-profile-picker";
     runtimeInputs = with pkgs; [
@@ -213,7 +158,7 @@ in {
       docker-compose
       gcc
       gh
-      go
+      go_1_27
       godot
       godot-export-templates-bin
       pkgsUnstable.herdr
@@ -228,6 +173,7 @@ in {
       nurl
       pi-coding-agent
       python3
+      rust-bin.stable.latest.minimal
       statix
       whisper-cpp
       xh
@@ -237,7 +183,7 @@ in {
       nodejs
       php
       php.packages.composer
-      laravelInstaller
+      inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.laravel-cli
       pnpm
       sqlite
 

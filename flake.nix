@@ -5,6 +5,11 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     nixpkgsUnstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -35,6 +40,7 @@
     nixpkgsUnstable,
     noctalia,
     noctalia-greeter,
+    rust-overlay,
     ...
   }: let
     system = "x86_64-linux";
@@ -73,6 +79,7 @@
     packages.${system} = {
       herdr-core = herdrCore;
       herdr-app = herdrApp;
+      laravel-cli = pkgs.callPackage ./packages/laravel-cli.nix {};
     };
 
     nixosConfigurations.desktop = nixpkgs.lib.nixosSystem {
@@ -81,6 +88,7 @@
 
       modules = [
         ./hosts/desktop
+        {nixpkgs.overlays = [rust-overlay.overlays.default];}
         home-manager.nixosModules.home-manager
         mangowm.nixosModules.mango
         noctalia.nixosModules.default
