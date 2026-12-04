@@ -51,7 +51,6 @@
     name = "sync-noctalia-config";
     runtimeInputs = with pkgs; [
       coreutils
-      gawk
       git
     ];
     text = builtins.readFile ./scripts/sync-noctalia-config.sh;
@@ -396,7 +395,7 @@ in {
     };
   };
 
-  alexandersix.calendarWallpaper.enable = true;
+  alexandersix.calendarWallpaper.enable = false;
 
   gtk = {
     enable = true;
@@ -941,10 +940,9 @@ in {
       systemd.enable = false;
       settings = let
         noctaliaSnapshot = builtins.fromTOML (builtins.readFile ./noctalia/config.toml);
+        defaultWallpaper = "${../assets/forest-stairs.jpg}";
       in
-        lib.recursiveUpdate (lib.recursiveUpdate (let
-            defaultWallpaper = config.alexandersix.calendarWallpaper.fallbackPath;
-          in {
+        lib.recursiveUpdate (lib.recursiveUpdate {
             shell = {
               corner_radius_scale = 0.0;
               font_family = noctaliaFont;
@@ -1039,12 +1037,6 @@ in {
                   "yazi"
                 ];
               };
-            };
-
-            wallpaper = {
-              directory = "${config.home.homeDirectory}/.local/share/calendar-wallpaper";
-              default.path = defaultWallpaper;
-              last.path = defaultWallpaper;
             };
 
             weather.unit = "imperial";
@@ -1163,7 +1155,7 @@ in {
               left = frame "left";
               right = frame "right";
             };
-          })
+          }
           noctaliaSnapshot) {
           shell.font_family = noctaliaFont;
           shell.greeter_sync.auto_sync = false;
@@ -1177,10 +1169,14 @@ in {
             };
           };
           plugins.enabled = lib.unique ((noctaliaSnapshot.plugins.enabled or []) ++ ["alexandersix/mango-layout"]);
+          lockscreen = {
+            wallpaper = defaultWallpaper;
+            blurred_desktop = false;
+          };
           wallpaper = {
-            directory = "${config.home.homeDirectory}/.local/share/calendar-wallpaper";
-            default.path = config.alexandersix.calendarWallpaper.fallbackPath;
-            last.path = config.alexandersix.calendarWallpaper.fallbackPath;
+            directory = "${config.home.homeDirectory}/wallpapers";
+            default.path = defaultWallpaper;
+            last.path = defaultWallpaper;
           };
           widget."mango-layout".type = "alexandersix/mango-layout:layout";
           widget."workspace-layout-gap" = {

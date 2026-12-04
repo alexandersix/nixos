@@ -2,7 +2,9 @@
   lib,
   pkgs,
   ...
-}: {
+}: let
+  defaultWallpaper = "${../assets/forest-stairs.jpg}";
+in {
   nixpkgs.config.allowUnfreePredicate = package:
     builtins.elem (lib.getName package) [
       "1password"
@@ -219,6 +221,11 @@
     displayManager.noctalia-greeter = {
       enable = true;
       settings = {
+        appearance = {
+          wallpaper.path = defaultWallpaper;
+          # A synced per-output wallpaper takes precedence over the default.
+          wallpapers.HDMI-A-1.path = defaultWallpaper;
+        };
         cursor = {
           theme = "Bibata-Modern-Classic";
           size = 20;
