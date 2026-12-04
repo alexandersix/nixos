@@ -963,7 +963,7 @@ in {
                 "noctalia/screen_recorder"
                 "noctalia/wallhaven"
               ];
-              auto_update = true;
+              auto_update = "all";
             };
 
             control_center.calendar.show_week_numbers = true;
@@ -1065,7 +1065,7 @@ in {
               };
               workspace-layout-gap = {
                 type = "spacer";
-                settings.length = 4;
+                length = 4;
               };
               workspaces.capsule_radius = 0.0;
               video-wallpaper.type = "noctalia/mpvpaper:mpvpaper";
@@ -1185,7 +1185,7 @@ in {
           widget."mango-layout".type = "alexandersix/mango-layout:layout";
           widget."workspace-layout-gap" = {
             type = "spacer";
-            settings.length = 4;
+            length = 4;
           };
           bar.top.start =
             lib.concatMap

@@ -138,7 +138,7 @@ widget_order = [ "lockscreen-login-box@HDMI-A-1" ]
         show_weather = true
 
 [plugins]
-auto_update = true
+auto_update = "all"
 enabled = [ "noctalia/mpvpaper", "noctalia/screen_recorder", "noctalia/wallhaven", "alexandersix/mango-layout" ]
 
 [shell]
@@ -232,6 +232,4 @@ capsule_radius = 0.0
 
 [widget.workspace-layout-gap]
 type = "spacer"
-
-    [widget.workspace-layout-gap.settings]
-    length = 4
+length = 4
