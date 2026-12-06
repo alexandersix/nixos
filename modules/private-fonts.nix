@@ -70,11 +70,13 @@
       };
     } ''
       install -d "$out/share/fonts/truetype"
+      # Keep the imported font files reachable while this generation is installed.
       ${lib.concatMapStringsSep "\n" (font: ''
-          install -m 0444 ${font.source} "$out/share/fonts/truetype/${font.name}"
+        ln -s ${font.source} "$out/share/fonts/truetype/${font.name}"
         '')
         requiredFonts}
     '';
 in {
+  nixpkgs.config.allowUnfreePackages = map (font: font.name) fonts;
   fonts.packages = [fontPackage];
 }

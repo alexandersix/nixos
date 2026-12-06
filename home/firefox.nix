@@ -7,10 +7,10 @@
   sideberyId = "{3c078156-979c-498b-8990-85f7987dd929}";
   sidebery = pkgs.stdenvNoCC.mkDerivation {
     pname = "firefox-addon-sidebery";
-    version = "5.6.1";
+    version = "5.7.0";
     src = pkgs.fetchurl {
-      url = "https://addons.mozilla.org/firefox/downloads/file/4903712/sidebery-5.6.1.xpi";
-      hash = "sha256-6KCktVarfdU2iXwYFq+dCRgDAiMGjqZoOgQ3YQOmyvI=";
+      url = "https://addons.mozilla.org/firefox/downloads/file/5326602/sidebery-5.7.0.xpi";
+      hash = "sha256-oG8jTYDrf95YSxSK4IT4rqhPFlXUbLujQnHBPxD0T6U=";
     };
     dontUnpack = true;
     installPhase = ''

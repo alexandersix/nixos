@@ -11,6 +11,7 @@ in {
       "1password-cli"
       "davinci-resolve-studio"
       "discord"
+      "discord-unwrapped"
       "fontshare-variable-fonts"
       "obsidian"
       "slack"
@@ -18,20 +19,6 @@ in {
       "steam-unwrapped"
       "zoom"
     ];
-
-  nixpkgs.overlays = [
-    (_final: prev: {
-      xdg-desktop-portal-wlr = prev.xdg-desktop-portal-wlr.overrideAttrs (_old: rec {
-        version = "0.8.4";
-        src = prev.fetchFromGitHub {
-          owner = "emersion";
-          repo = "xdg-desktop-portal-wlr";
-          rev = "v${version}";
-          hash = "sha256-8Ohgkz13FcG8ddjjgreXkvFD2Q+zUDZnAM4Oh+C9P/s=";
-        };
-      });
-    })
-  ];
 
   nix = {
     settings = {
@@ -302,10 +289,8 @@ in {
     extraPackages = [pkgs.rocmPackages.clr.icd];
   };
 
-  hardware.logitech.wireless = {
-    enable = true;
-    enableGraphical = true;
-  };
+  hardware.logitech.wireless.enable = true;
+  programs.solaar.enable = true;
 
   virtualisation = {
     docker = {

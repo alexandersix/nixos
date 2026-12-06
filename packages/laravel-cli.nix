@@ -7,11 +7,11 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "laravel-cli";
-  version = "0.4.2";
+  version = "0.5.1";
 
   src = fetchurl {
     url = "https://github.com/laravel/cli-releases/releases/download/v${finalAttrs.version}/laravel-cli-x86_64-unknown-linux-musl.tar.xz";
-    hash = "sha256-Vpk5jLgR9tqBPqoYauiPEkgU254BY7w4QfpEWDQjhfs=";
+    hash = "sha256-DT6OmX7wEtP0r/D5WAh0nmvzVKnljcSY/VlRjoynmew=";
   };
 
   nativeBuildInputs = [makeBinaryWrapper];

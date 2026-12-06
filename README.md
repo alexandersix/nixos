@@ -111,7 +111,7 @@ is merged and reaches a pinned input, `packages/herdr-app.nix` and
 `packages/herdr-core.nix` package the same Linux x86-64 archives used by the
 [official installer](https://releases.herdr.dev/app/install.sh). Both URLs and
 SHA-256 hashes are pinned, so rebuilds never execute the installer or fetch a
-floating latest release. The current pins are app 0.1.12 and core 0.1.17.
+floating latest release. The current pins are app 0.1.20 and core 0.1.23.
 
 Update these versions and hashes using the official
 [app manifest](https://releases.herdr.dev/app/latest.json) and
@@ -180,7 +180,7 @@ The upstream unsigned theme XPI is replaced by CSS and Firefox's built-in dark
 theme, so extension signature checks remain enabled. These colors are a fixed
 Everforest palette, independent of Noctalia's generated application themes.
 
-Home Manager installs Mozilla's signed Sidebery 5.6.1 XPI with a pinned URL and
+Home Manager installs Mozilla's signed Sidebery 5.7.0 XPI with a pinned URL and
 SHA-256 hash. Its sidebar CSS is included in `userContent.css`, scoped to
 Sidebery's sidebar page; there is no manual Style editor import. Sidebery's
 settings, panels, and tab trees remain writable and survive rebuilds.
