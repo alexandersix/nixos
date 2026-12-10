@@ -115,7 +115,6 @@ in {
       wl-clipboard
 
       # Content creation, media, graphics, and audio
-      ardour
       audacity
       blender
       calf
