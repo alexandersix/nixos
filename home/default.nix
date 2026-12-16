@@ -973,7 +973,7 @@ in {
             lockscreen_widgets = {
               enabled = false;
               schema_version = 2;
-              widget_order = ["lockscreen-login-box@HDMI-A-1"];
+              widget_order = ["lockscreen-login-box@DP-4"];
 
               grid = {
                 cell_size = 16;
@@ -981,12 +981,12 @@ in {
                 visible = true;
               };
 
-              widget."lockscreen-login-box@HDMI-A-1" = {
+              widget."lockscreen-login-box@DP-4" = {
                 box_height = 70.0;
                 box_width = 400.0;
                 cx = 1920.0;
                 cy = 2041.0;
-                output = "HDMI-A-1";
+                output = "DP-4";
                 rotation = 0.0;
                 type = "login_box";
 

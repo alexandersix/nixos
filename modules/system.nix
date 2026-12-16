@@ -211,7 +211,7 @@ in {
         appearance = {
           wallpaper.path = defaultWallpaper;
           # A synced per-output wallpaper takes precedence over the default.
-          wallpapers.HDMI-A-1.path = defaultWallpaper;
+          wallpapers.DP-4.path = defaultWallpaper;
         };
         cursor = {
           theme = "Bibata-Modern-Classic";
