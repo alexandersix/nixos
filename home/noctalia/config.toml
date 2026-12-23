@@ -97,6 +97,27 @@ show_week_numbers = true
 [desktop_widgets]
 enabled = false
 
+[idle]
+behavior_order = [ "lock", "screen-off", "lock-and-suspend" ]
+
+    [idle.behavior.lock]
+    action = "lock"
+    enabled = false
+    timeout = 600.0
+
+    # Use Mango's monitor sleep command after locking so the displays can
+    # power down without removing their layout state from the compositor.
+    [idle.behavior.screen-off]
+    action = "screen_off"
+    enabled = true
+    timeout = 0.0
+    locked_timeout = 30.0
+
+    [idle.behavior.lock-and-suspend]
+    action = "lock_and_suspend"
+    enabled = false
+    timeout = 900.0
+
 [location]
 address = "Greenville, SC"
 
