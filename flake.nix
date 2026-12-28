@@ -30,6 +30,12 @@
     # Noctalia's cached branch intentionally uses its own nixpkgs revision so
     # that packages can be downloaded from the project's binary cache.
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
+
+    zen-browser = {
+      url = "github:0xc000022070/zen-browser-flake/beta";
+      inputs.nixpkgs.follows = "nixpkgsUnstable";
+      inputs.home-manager.follows = "home-manager";
+    };
   };
 
   outputs = inputs @ {

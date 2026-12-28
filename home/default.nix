@@ -58,6 +58,7 @@
 in {
   imports = [
     inputs.noctalia.homeModules.default
+    inputs.zen-browser.homeModules.beta
     ./calendar-wallpaper.nix
     ./cliamp.nix
     ./figma-agent.nix
@@ -677,6 +678,20 @@ in {
     };
 
     eza.enable = true;
+
+    zen-browser = {
+      enable = true;
+      policies.ExtensionSettings = {
+        "uBlock0@raymondhill.net" = {
+          installation_mode = "normal_installed";
+          install_url = "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi";
+        };
+        "{d634138d-c276-4fc8-924b-40a0ea21d284}" = {
+          installation_mode = "normal_installed";
+          install_url = "https://addons.mozilla.org/firefox/downloads/latest/1password-x-password-manager/latest.xpi";
+        };
+      };
+    };
 
     zed-editor = {
       enable = true;
