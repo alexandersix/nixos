@@ -1,96 +1,3 @@
-[bar]
-order = [ "left", "right", "top", "bottom" ]
-
-    [bar.bottom]
-    background_opacity = 1.0
-    center = []
-    concave_edge_corners = false
-    end = []
-    margin_edge = 0
-    margin_ends = 0
-    padding = 0
-    position = "bottom"
-    radius = 0
-    radius_bottom_left = 0
-    radius_bottom_right = 0
-    reserve_space = true
-    shadow = false
-    start = []
-    thickness = 12
-    widget_spacing = 0
-
-    [bar.left]
-    background_opacity = 1.0
-    center = []
-    concave_edge_corners = false
-    end = []
-    margin_edge = 0
-    margin_ends = 0
-    padding = 0
-    position = "left"
-    radius = 0
-    radius_bottom_left = 0
-    radius_top_left = 0
-    reserve_space = true
-    shadow = false
-    start = []
-    thickness = 12
-    widget_spacing = 0
-
-    [bar.right]
-    background_opacity = 1.0
-    center = []
-    concave_edge_corners = false
-    end = []
-    margin_edge = 0
-    margin_ends = 0
-    padding = 0
-    position = "right"
-    radius = 0
-    radius_bottom_right = 0
-    radius_top_right = 0
-    reserve_space = true
-    shadow = false
-    start = []
-    thickness = 12
-    widget_spacing = 0
-
-    [bar.top]
-    background_opacity = 1.0
-    center = [ "clock" ]
-    concave_edge_corners = false
-    end = [
-        "tray",
-        "screen-recorder",
-        "top-bar-gap",
-        "media",
-        "clipboard",
-        "network",
-        "top-bar-gap",
-        "bluetooth",
-        "top-bar-gap",
-        "volume",
-        "brightness",
-        "top-bar-gap",
-        "battery",
-        "control-center",
-        "top-bar-gap",
-        "notifications",
-        "top-bar-gap",
-        "session"
-    ]
-    margin_edge = 0
-    margin_ends = 0
-    position = "top"
-    radius = 0
-    radius_top_left = 0
-    radius_top_right = 0
-    reserve_space = true
-    shadow = false
-    start = [ "workspaces", "workspace-layout-gap", "mango-layout" ]
-    thickness = 40
-    widget_spacing = 6
-
 [control_center.calendar]
 show_week_numbers = true
 
@@ -145,10 +52,8 @@ widget_order = [ "lockscreen-login-box@DP-4" ]
         [lockscreen_widgets.widget."lockscreen-login-box@DP-4".settings]
         background_color = "surface_container"
         background_opacity = 0.88
-        background_radius = 0.0
         center_password_text = false
         input_opacity = 1.0
-        input_radius = 0.0
         layout = "regular"
         show_caps_lock = true
         show_keyboard_layout = true
@@ -163,7 +68,6 @@ auto_update = "all"
 enabled = [ "noctalia/mpvpaper", "noctalia/screen_recorder", "noctalia/wallhaven", "alexandersix/mango-layout" ]
 
 [shell]
-corner_radius_scale = 0.0
 font_family = "Iosevka Fixed"
 panel_anchor_bar = "top"
 polkit_agent = true
@@ -229,19 +133,8 @@ enabled = false
 enabled = false
 type = "noctalia/screen_recorder:recorder"
 
-[widget.top-bar-gap]
-length = 16
-type = "spacer"
-
 [widget.video-wallpaper]
 type = "noctalia/mpvpaper:mpvpaper"
 
 [widget.wallhaven]
 type = "noctalia/wallhaven:wallhaven"
-
-[widget.workspaces]
-capsule_radius = 0.0
-
-[widget.workspace-layout-gap]
-type = "spacer"
-length = 4

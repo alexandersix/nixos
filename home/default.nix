@@ -1,5 +1,6 @@
 {
   config,
+  desktopStyle,
   inputs,
   lib,
   pkgs,
@@ -7,6 +8,8 @@
   username,
   ...
 }: let
+  desktopAppearances = import ./desktop-appearance.nix;
+  desktopAppearance = desktopAppearances.${desktopStyle};
   onePasswordSshAgentSocket = "${config.home.homeDirectory}/.1password/agent.sock";
   php = pkgs.php85;
 
@@ -285,17 +288,20 @@ in {
       ".local/share/noctalia/plugins/mango-layout/plugin.toml".text = ''
         id = "alexandersix/mango-layout"
         name = "Mango Layout"
-        version = "1.3.0"
-        min_noctalia = "5.0.0"
+        version = "1.4.0"
         plugin_api = 3
         author = "Alexander Six"
         license = "MIT"
-        description = "Shows the active Mango tiling layout in the bar."
+        description = "Shows Mango tags and the active tiling layout in the bar."
         tags = ["bar", "mango", "layout"]
 
         [[widget]]
         id = "layout"
         entry = "main.luau"
+
+        [[widget]]
+        id = "tags"
+        entry = "tags.luau"
       '';
 
       ".local/share/noctalia/plugins/mango-layout/main.luau".text = ''
@@ -369,6 +375,40 @@ in {
 
         function onClick()
           noctalia.runAsync("mango-layout-picker")
+        end
+      '';
+
+      ".local/share/noctalia/plugins/mango-layout/tags.luau".text = ''
+        local output = barWidget.outputName()
+
+        local function showTags(text, tooltip)
+          barWidget.setText(text)
+          barWidget.setTooltip(tooltip)
+        end
+
+        showTags("–", "Waiting for Mango tags")
+
+        local function updateTags(line)
+          local state = noctalia.json.decode(line)
+          for _, monitor in ipairs(state and state.monitors or {}) do
+            if monitor.name == output then
+              local tags = monitor.active_tags
+              if #tags == 1 and tags[1] == 0 then
+                showTags("All", "Mango tag overview")
+              elseif #tags > 0 then
+                local label = table.concat(tags, " · ")
+                showTags(label, "Active tags on " .. output .. ": " .. label)
+              else
+                showTags("–", "No active Mango tags")
+              end
+              return
+            end
+          end
+          showTags("–", "Mango output unavailable")
+        end
+
+        if not output or not noctalia.runStream("mmsg watch all-monitors", updateTags) then
+          showTags("–", "Could not watch Mango tags")
         end
       '';
     };
@@ -452,7 +492,11 @@ in {
     configFile."mango/autostart.sh" = {
       executable = true;
       force = true;
-      source = ./mango/autostart.sh;
+      source = lib.mkIf (desktopStyle != "glass") ./mango/autostart.sh;
+      text = lib.mkIf (desktopStyle == "glass") (
+        lib.replaceStrings ["noctalia &"] ["${lib.getExe config.programs.noctalia.package} &"]
+        (builtins.readFile ./mango/autostart.sh)
+      );
     };
 
     configFile."mango/config.conf" = {
@@ -466,6 +510,7 @@ in {
         # performed by autostart.sh.
         env=SSH_AUTH_SOCK,${onePasswordSshAgentSocket}
 
+        ${desktopAppearance.mango}
         ${builtins.readFile ./mango/config.conf}
       '';
     };
@@ -953,13 +998,33 @@ in {
     noctalia = {
       enable = true;
       systemd.enable = false;
+      package = lib.mkIf (desktopStyle == "glass") (
+        inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
+          patches = (old.patches or []) ++ [./noctalia/floating-panel-fade.patch];
+        })
+      );
       settings = let
-        noctaliaSnapshot = builtins.fromTOML (builtins.readFile ./noctalia/config.toml);
+        # Snapshot exports include the active style. Keep those settings in
+        # the profiles so exporting glass can't carry them over to classic.
+        snapshot = builtins.fromTOML (builtins.readFile ./noctalia/config.toml);
+        noctaliaSnapshot =
+          builtins.removeAttrs snapshot ["bar"]
+          // lib.optionalAttrs (snapshot ? accessibility.font_scale) {
+            accessibility = builtins.removeAttrs snapshot.accessibility ["font_scale"];
+          }
+          // lib.optionalAttrs (snapshot ? shell.panel) {
+            shell =
+              snapshot.shell
+              // {
+                panel = builtins.removeAttrs snapshot.shell.panel (builtins.attrNames desktopAppearances.glass.noctalia.shell.panel);
+              };
+          }
+          // lib.optionalAttrs (snapshot ? widget.clock.capsule_padding) {
+            widget = snapshot.widget // {clock = builtins.removeAttrs snapshot.widget.clock ["capsule_padding"];};
+          };
         defaultWallpaper = "${../assets/forest-stairs.jpg}";
-      in
-        lib.recursiveUpdate (lib.recursiveUpdate {
+        commonSettings = lib.recursiveUpdate (lib.recursiveUpdate {
             shell = {
-              corner_radius_scale = 0.0;
               font_family = noctaliaFont;
               polkit_agent = true;
               panel_anchor_bar = "top";
@@ -1008,10 +1073,8 @@ in {
                 settings = {
                   background_color = "surface_container";
                   background_opacity = 0.88;
-                  background_radius = 0.0;
                   center_password_text = false;
                   input_opacity = 1.0;
-                  input_radius = 0.0;
                   show_caps_lock = true;
                   show_keyboard_layout = true;
                   show_login_button = true;
@@ -1066,109 +1129,9 @@ in {
                 enabled = false;
                 type = "noctalia/screen_recorder:recorder";
               };
-              top-bar-gap = {
-                type = "spacer";
-                length = 16;
-              };
-              workspace-layout-gap = {
-                type = "spacer";
-                length = 4;
-              };
-              workspaces.capsule_radius = 0.0;
               video-wallpaper.type = "noctalia/mpvpaper:mpvpaper";
               wallhaven.type = "noctalia/wallhaven:wallhaven";
               mango-layout.type = "alexandersix/mango-layout:layout";
-            };
-
-            bar = let
-              frameThickness = 12;
-              topThickness = 40;
-              innerRadius = 0;
-              frame = position:
-                {
-                  inherit position;
-                  thickness = frameThickness;
-                  background_opacity = 1.0;
-                  radius = innerRadius;
-                  concave_edge_corners = false;
-                  margin_ends = 0;
-                  margin_edge = 0;
-                  reserve_space = true;
-                  shadow = false;
-                  padding = 0;
-                  widget_spacing = 0;
-                  start = [];
-                  center = [];
-                  end = [];
-                }
-                // (
-                  if position == "bottom"
-                  then {
-                    radius_bottom_left = 0;
-                    radius_bottom_right = 0;
-                  }
-                  else if position == "left"
-                  then {
-                    radius_top_left = 0;
-                    radius_bottom_left = 0;
-                  }
-                  else {
-                    radius_top_right = 0;
-                    radius_bottom_right = 0;
-                  }
-                );
-            in {
-              order = [
-                "left"
-                "right"
-                "top"
-                "bottom"
-              ];
-
-              top = {
-                position = "top";
-                thickness = topThickness;
-                background_opacity = 1.0;
-                radius = innerRadius;
-                radius_top_left = 0;
-                radius_top_right = 0;
-                concave_edge_corners = false;
-                margin_ends = 0;
-                margin_edge = 0;
-                reserve_space = true;
-                shadow = false;
-                widget_spacing = 6;
-                start = [
-                  "workspaces"
-                  "workspace-layout-gap"
-                  "mango-layout"
-                ];
-                center = ["clock"];
-                end = [
-                  "tray"
-                  "screen-recorder"
-                  "top-bar-gap"
-                  "media"
-                  "clipboard"
-                  "network"
-                  "top-bar-gap"
-                  "bluetooth"
-                  "top-bar-gap"
-                  "volume"
-                  "brightness"
-                  "top-bar-gap"
-                  "battery"
-                  "control-center"
-                  "top-bar-gap"
-                  "notifications"
-                  "top-bar-gap"
-                  "session"
-                ];
-              };
-
-              bottom = frame "bottom";
-              left = frame "left";
-              right = frame "right";
             };
           }
           noctaliaSnapshot) {
@@ -1194,24 +1157,9 @@ in {
             last.path = defaultWallpaper;
           };
           widget."mango-layout".type = "alexandersix/mango-layout:layout";
-          widget."workspace-layout-gap" = {
-            type = "spacer";
-            length = 4;
-          };
-          bar.top.start =
-            lib.concatMap
-            (name:
-              if name == "workspaces"
-              then [
-                name
-                "workspace-layout-gap"
-                "mango-layout"
-              ]
-              else if builtins.elem name ["workspace-layout-gap" "mango-layout"]
-              then []
-              else [name])
-            (noctaliaSnapshot.bar.top.start or []);
         };
+      in
+        lib.recursiveUpdate commonSettings desktopAppearance.noctalia;
     };
 
     zsh = {

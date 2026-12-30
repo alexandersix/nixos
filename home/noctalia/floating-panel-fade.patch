@@ -1,0 +1,53 @@
+--- a/src/shell/panel/panel_manager.cpp
++++ b/src/shell/panel/panel_manager.cpp
+@@ -2423,21 +2423,26 @@
+   float clipW = surfaceW;
+   float clipH = spanH;
+ 
+-  switch (m_detachedRevealDirection) {
+-  case AttachedRevealDirection::Down:
+-    clipH = std::round(spanH * m_detachedRevealProgress);
+-    break;
+-  case AttachedRevealDirection::Up:
+-    clipH = std::round(spanH * m_detachedRevealProgress);
+-    clipY = spanY + spanH - clipH;
+-    break;
+-  case AttachedRevealDirection::Right:
+-    clipW = std::round(surfaceW * m_detachedRevealProgress);
+-    break;
+-  case AttachedRevealDirection::Left:
+-    clipW = std::round(surfaceW * m_detachedRevealProgress);
+-    clipX = surfaceW - clipW;
+-    break;
++  const bool fade = m_config != nullptr
++      && m_config->config().shell.panel.transparencyMode == PanelTransparencyMode::Glass;
++  m_sceneRoot->setOpacity(fade ? m_detachedRevealProgress : 1.0F);
++  if (!fade) {
++    switch (m_detachedRevealDirection) {
++    case AttachedRevealDirection::Down:
++      clipH = std::round(spanH * m_detachedRevealProgress);
++      break;
++    case AttachedRevealDirection::Up:
++      clipH = std::round(spanH * m_detachedRevealProgress);
++      clipY = spanY + spanH - clipH;
++      break;
++    case AttachedRevealDirection::Right:
++      clipW = std::round(surfaceW * m_detachedRevealProgress);
++      break;
++    case AttachedRevealDirection::Left:
++      clipW = std::round(surfaceW * m_detachedRevealProgress);
++      clipX = surfaceW - clipW;
++      break;
++    }
+   }
+ 
+   if (m_detachedRevealClipNode != nullptr && m_detachedRevealContentNode != nullptr) {
+@@ -2448,7 +2453,7 @@
+   }
+ 
+   if (m_contentNode != nullptr) {
+-    m_contentNode->setOpacity(panelRevealContentOpacity(m_detachedRevealProgress));
++    m_contentNode->setOpacity(fade ? 1.0F : panelRevealContentOpacity(m_detachedRevealProgress));
+   }
+   applyPanelCompositorBlur(
+       m_panelInsetX, m_panelInsetY, static_cast<int>(m_panelVisualWidth), static_cast<int>(m_panelVisualHeight),

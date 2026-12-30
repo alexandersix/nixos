@@ -138,11 +138,22 @@ On a fresh install, Home Manager seeds it from `home/mango/noctalia.conf`, then
 leaves it under Noctalia's ownership. This gives Mango the checkpointed colors
 before the first template refresh without resetting later theme changes.
 
-Mango uses square window borders and square compositor-drawn tab bars, group
-bars, and jump labels. Noctalia's `shell.corner_radius_scale = 0.0` makes its UI
-square, and the four screen-frame bars use zero radii without concave corners.
-The workspace switcher's separate `capsule_radius` is also zero, giving its
-indicators square corners.
+Set `desktopStyle` in `hosts/desktop/default.nix` to `"glass"` for the
+floating Everforest capsules and rounded corners, or `"classic"` for the
+original screen frame, full top bar, and square corners. Both styles use
+the same Mango bindings, Noctalia features, and Everforest palette.
+
+From the repository root, rebuild:
+
+```sh
+sudo nixos-rebuild switch --flake path:.#desktop
+```
+
+Log out and back in to start the selected Noctalia build. The glass build
+fades floating glass panels in and out.
+
+Edit `home/desktop-appearance.nix` to change either style. The Noctalia snapshot
+continues to supply shared settings such as the clock format and theme.
 
 ## Alacritty configuration
 

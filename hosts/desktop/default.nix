@@ -6,6 +6,7 @@
   ...
 }: let
   username = import ./username.nix;
+  desktopStyle = "glass"; # "glass" or "classic"
   mt7925BluetoothFirmwarePath = "mediatek/mt7925/BT_RAM_CODE_MT7925_1_1_hdr.bin";
   mt7925BluetoothFirmware = pkgs.fetchurl {
     url = "https://gitlab.com/kernel-firmware/linux-firmware/-/raw/337381d930f70b805080ac14a11e4d5de8473563/${mt7925BluetoothFirmwarePath}";
@@ -52,7 +53,7 @@ in {
     useGlobalPkgs = true;
     useUserPackages = true;
     backupFileExtension = "backup";
-    extraSpecialArgs = {inherit inputs pkgsUnstable username;};
+    extraSpecialArgs = {inherit desktopStyle inputs pkgsUnstable username;};
     users.${username} = import ../../home;
   };
 
