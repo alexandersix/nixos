@@ -1,10 +1,16 @@
 {
   inputs,
+  lib,
   pkgs,
   pkgsUnstable,
   ...
 }: let
   username = import ./username.nix;
+  mt7925BluetoothFirmwarePath = "mediatek/mt7925/BT_RAM_CODE_MT7925_1_1_hdr.bin";
+  mt7925BluetoothFirmware = pkgs.fetchurl {
+    url = "https://gitlab.com/kernel-firmware/linux-firmware/-/raw/337381d930f70b805080ac14a11e4d5de8473563/${mt7925BluetoothFirmwarePath}";
+    hash = "sha256-OcqzIkQ0UKBpZdyTAQ+N9zHgwu0OyruCds63v8HEKYc=";
+  };
 in {
   imports = [
     ./hardware-configuration.nix
@@ -13,6 +19,14 @@ in {
   ];
 
   boot.kernelPackages = pkgs.linuxPackages_7_3;
+
+  # MT7925 Bluetooth firmware 20261126113256 times out during controller setup.
+  # Prefer the working 20261016233221 blob until the upstream regression is fixed.
+  hardware.firmware = lib.mkBefore [
+    (pkgs.runCommand "mt7925-bluetooth-firmware-20261016233221" {} ''
+      install -Dm644 ${mt7925BluetoothFirmware} "$out/lib/firmware/${mt7925BluetoothFirmwarePath}"
+    '')
+  ];
 
   networking.hostName = "desktop";
   time.timeZone = "America/New_York";
