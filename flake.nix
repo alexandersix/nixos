@@ -1,5 +1,5 @@
 {
-  description = "Alexander's NixOS configuration";
+  description = "Alexander's NixOS and macOS configuration";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
@@ -12,6 +12,11 @@
 
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    nix-darwin = {
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -43,6 +48,7 @@
     home-manager,
     mangowm,
     nixpkgs,
+    nix-darwin,
     nixpkgsUnstable,
     noctalia,
     noctalia-greeter,
@@ -102,6 +108,13 @@
       ];
     };
 
+    darwinConfigurations.macbook-pro = nix-darwin.lib.darwinSystem {
+      modules = [
+        ./hosts/macbook-pro
+        home-manager.darwinModules.home-manager
+      ];
+    };
+
     apps.${system} = {
       setup = {
         type = "app";
@@ -117,5 +130,6 @@
     };
 
     formatter.${system} = pkgs.alejandra;
+    formatter.aarch64-darwin = nixpkgs.legacyPackages.aarch64-darwin.alejandra;
   };
 }

@@ -60,6 +60,9 @@
   };
 in {
   imports = [
+    ../modules/home/common.nix
+    ../modules/home/dev.nix
+    ../modules/home/alacritty.nix
     inputs.noctalia.homeModules.default
     inputs.zen-browser.homeModules.beta
     ./calendar-wallpaper.nix
@@ -86,13 +89,7 @@ in {
       # Core command-line tools
       btop
       cava
-      curl
       fastfetch
-      fd
-      jq
-      ripgrep
-      unzip
-      wget
 
       # Communication, passwords, and backups
       discord
@@ -106,7 +103,6 @@ in {
 
       # Desktop utilities
       adwaita-icon-theme
-      alacritty
       file-roller
       gnome-font-viewer
       gtk3 # gtk-launch opens installed web apps from Mango keybindings.
@@ -150,7 +146,6 @@ in {
 
       # General development
       act
-      alejandra
       beekeeper-studio
       bruno
       pkgsUnstable.codex
@@ -159,19 +154,16 @@ in {
       docker-buildx
       docker-compose
       gcc
-      gh
       go_1_27
       godot
       godot-export-templates-bin
       pkgsUnstable.herdr
       lazydocker
-      lazygit
       lazysql
       mitmproxy
       mkcert
       nh
       nixd
-      neovim
       nurl
       pi-coding-agent
       python3
@@ -428,11 +420,9 @@ in {
     ];
 
     sessionVariables = {
-      EDITOR = "nvim";
       # 1Password creates this socket after its SSH agent is enabled in the
       # desktop app. Declaring it here makes CLI Git and SSH use that agent.
       SSH_AUTH_SOCK = onePasswordSshAgentSocket;
-      VISUAL = "nvim";
     };
   };
 
@@ -474,11 +464,6 @@ in {
   };
 
   xdg = {
-    configFile."alacritty/alacritty.toml" = {
-      force = true;
-      source = ./alacritty/alacritty.toml;
-    };
-
     configFile."herdr/config.toml" = {
       force = true;
       source = ./herdr/config.toml;
@@ -714,15 +699,6 @@ in {
     noctaliaFont = "Iosevka Fixed";
   in {
     home-manager.enable = true;
-
-    bat.enable = true;
-
-    direnv = {
-      enable = true;
-      nix-direnv.enable = true;
-    };
-
-    eza.enable = true;
 
     zen-browser = {
       enable = true;
@@ -974,21 +950,6 @@ in {
       };
     };
 
-    git = {
-      enable = true;
-      lfs.enable = true;
-      settings = {
-        user = {
-          name = "Alexander Six";
-          email = "alexanderhsix@gmail.com";
-        };
-        init.defaultBranch = "main";
-        pull.rebase = true;
-        push.autoSetupRemote = true;
-        core.editor = "nvim";
-      };
-    };
-
     mpv = {
       enable = true;
       config.osc = false;
@@ -1162,38 +1123,11 @@ in {
         lib.recursiveUpdate commonSettings desktopAppearance.noctalia;
     };
 
-    zsh = {
-      enable = true;
-      autosuggestion.enable = true;
-      syntaxHighlighting.enable = true;
-      initContent = ''
-        export PATH="$HOME/.local/bin:$PATH"
-        bindkey -M viins '^R' history-incremental-search-backward
-      '';
-      shellAliases = {
-        c = "clear";
-        cat = "bat";
-        ga = "git add";
-        gl = "git pull";
-        glog = "git log --oneline --graph";
-        gp = "git push";
-        ll = "eza -la";
-        ls = "eza";
-        gs = "git status";
-        gst = "git status";
-        pa = "php artisan";
-        sail = "sh $([ -f sail ] && echo sail || echo vendor/bin/sail)";
-        sa = "sail artisan";
-        stream = "herdr --session stream";
-        vi = "nvim";
-        vim = "nvim";
-      };
-    };
-
-    zoxide = {
-      enable = true;
-      enableZshIntegration = true;
-      options = ["--cmd" "cd"];
+    zsh.shellAliases = {
+      pa = "php artisan";
+      sail = "sh $([ -f sail ] && echo sail || echo vendor/bin/sail)";
+      sa = "sail artisan";
+      stream = "herdr --session stream";
     };
   };
 }

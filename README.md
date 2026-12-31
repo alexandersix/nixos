@@ -1,6 +1,7 @@
-# NixOS configuration
+# NixOS and macOS configuration
 
-This is a personal NixOS configuration for the `desktop` host. It keeps the
+This is a personal configuration for the NixOS `desktop` and Apple Silicon `macbook-pro` hosts.
+See [MacBook Pro setup](docs/macbook-pro.md) for the nix-darwin installation workflow. It keeps the
 software and behavior from `nixos-flake` while removing the reusable distro
 API, flake-parts, import-tree, wrapper framework, profiles, and feature flags.
 
@@ -11,7 +12,10 @@ flake.nix                              pinned inputs and host list
 hosts/desktop/default.nix              host name, user, and Home Manager wiring
 hosts/desktop/hardware-configuration.nix  machine-specific generated settings
 hosts/desktop/username.nix             username selected during initial setup
-modules/system.nix                     system services and applications
+hosts/macbook-pro/                     macOS system and Home Manager entry
+modules/home/                          portable Home Manager settings
+modules/darwin/                        native Mac applications and dev tools
+modules/system.nix                     Linux system services and applications
 home/default.nix                       user applications and dotfile settings
 scripts/setup.sh                       initial machine and private-repo setup
 ```
